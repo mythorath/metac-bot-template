@@ -720,18 +720,25 @@ if __name__ == "__main__":
         folder_to_save_reports_to=None,
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
+        # OpenRouter reserves credit for the largest possible reply, so without
+        # max_tokens a small balance gets rejected when questions run in parallel.
         llms={
             "default": GeneralLlm(
                 model="openrouter/anthropic/claude-sonnet-5.6",
                 temperature=0.3,
                 timeout=160,
-                allowed_tries=2,
+                allowed_tries=3,
+                max_tokens=12000,
             ),
-            "summarizer": "openrouter/anthropic/claude-haiku-5.5",
+            "summarizer": GeneralLlm(
+                model="openrouter/anthropic/claude-haiku-5.5", max_tokens=4000
+            ),
             "researcher": GeneralLlm(
-                model="openrouter/perplexity/sonar", temperature=0.1
+                model="openrouter/perplexity/sonar", temperature=0.1, max_tokens=4000
             ),
-            "parser": "openrouter/anthropic/claude-haiku-5.5",
+            "parser": GeneralLlm(
+                model="openrouter/anthropic/claude-haiku-5.5", max_tokens=8000
+            ),
         },
     )
 
